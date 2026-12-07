@@ -1,0 +1,8 @@
+# Demostración web con datos ficticios locales al navegador. Sin API ni autenticación.
+services:
+  web:
+    build:
+      context: ../mesapyme-web
+    ports:
+      - "80:80"
+    restart: unless-stopped
