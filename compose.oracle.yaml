@@ -43,6 +43,7 @@ services:
       INTERNAL_KEY: ${INTERNAL_KEY:?Falta clave interna}
       SESSION_KEY: ${SESSION_KEY:?Falta clave de sesión}
       APP_URL: ${APP_URL:?Falta origen HTTPS}
-      AUTH0_DOMAIN: ${AUTH0_DOMAIN:?Falta tenant}
-      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:?Falta cliente}
-      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:?Falta secreto}
+      B2C_POLICY: ${B2C_POLICY:?Falta flujo B2C}
+      B2C_TENANT: ${B2C_TENANT:?Falta tenant}
+      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:?Falta cliente}
+      ENTRA_CLIENT_SECRET: ${ENTRA_CLIENT_SECRET:?Falta secreto}

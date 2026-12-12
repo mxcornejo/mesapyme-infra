@@ -1,12 +1,12 @@
 # MesaPyme · Entorno integrado
 
-El portal Next.js usa el flujo de código de autorización de Auth0 con PKCE y una cookie de sesión firmada. Los servicios validan una clave interna y reciben el identificador del usuario desde el portal. El rol se consulta en MP_SOL.USUARIO. Solo el servidor web se publica en localhost:8090. Las API requieren una red Docker privada y el acceso externo requiere un proxy HTTPS.
+El portal Next.js usa el flujo de código de autorización de Microsoft Entra ID con PKCE y una cookie de sesión firmada. Los servicios validan una clave interna y reciben el identificador del usuario desde el portal. El rol se consulta en MP_SOL.USUARIO. Solo el servidor web se publica en localhost:8090. Las API requieren una red Docker privada y el acceso externo requiere un proxy HTTPS.
 
 ## Preparación
 
 1. Desde Database Actions con ADMIN, ejecutar diagnostico.sql. Revisar los nombres de las tablas y las cuentas. Si un esquema ya contiene tablas, revisar diferencias antes de instalar. Los scripts originales de cada repositorio usan SQLcl o SQL*Plus, requieren el propietario correspondiente y se aplican una sola vez en un esquema vacío.
-2. En MP_SOL, vincular cada identidad de Auth0 con su oidc_sub exacto, nombre, rol y activo=1. Usar SOLICITANTE, TECNICO y ADMINISTRADOR. Los valores demo|... son datos de ejemplo. Desactivar los técnicos ficticios antes de asignar solicitudes reales.
-3. Crear una aplicación Regular Web Application en Auth0. Registrar APP_URL/api/mesa/callback como callback y APP_URL/ para la salida. APP_URL es el origen HTTPS sin barra final. AUTH0_DOMAIN solo lleva el host. El portal usa /userinfo y no requiere una audiencia de API personalizada.
+2. En MP_SOL, vincular cada identidad de Microsoft Entra ID con su oidc_sub exacto, nombre, rol y activo=1. Usar SOLICITANTE, TECNICO y ADMINISTRADOR. Los valores demo|... son datos de ejemplo. Desactivar los técnicos ficticios antes de asignar solicitudes reales.
+3. Registrar una aplicación web en Microsoft Entra ID y configurar APP_URL/api/mesa/callback como URI de redirección web. APP_URL es el origen HTTPS sin barra final. Configurar ENTRA_TENANT_ID, ENTRA_CLIENT_ID y ENTRA_CLIENT_SECRET en el servidor. La sesión valida el ID token, emisor, audiencia, firma, vencimiento y nonce.
 4. En mesapyme-infra, copiar .env.example a .env con permisos 600. Completar los valores en el servidor. Generar INTERNAL_KEY y SESSION_KEY por separado con openssl rand -hex 32. No incluir secretos en Git ni en la entrega.
 5. Configurar ORACLE_URL con el descriptor JDBC de la base. Para mTLS, extraer el wallet en wallet/ con acceso de lectura para el usuario 10001 de los contenedores. Usar el alias real y TNS_ADMIN=/wallet. Verificar que las rutas de sqlnet.ora correspondan al montaje. Para TLS usar el descriptor TCPS provisto por Oracle.
 6. Con las cinco carpetas hermanas, ejecutar desde mesapyme-infra los comandos siguientes.
@@ -18,7 +18,7 @@ sudo docker compose -f compose.oracle.yaml ps
 curl --retry 8 --retry-connrefused --retry-delay 3 -I http://127.0.0.1:8090/
 ```
 
-El puerto 80 de la demostración permanece libre de cambios. Configurar la ruta HTTPS al puerto 8090 antes de probar Auth0. Confirmar que el proxy conserva Origin. Verificar las tres cuentas en navegadores separados y contrastar la solicitud, su historial y sus alertas con Oracle. Un HTTP 200 de la portada por sí solo no acredita la integración.
+El puerto 80 de la demostración permanece libre de cambios. Configurar la ruta HTTPS al puerto 8090 antes de probar Microsoft Entra ID. Confirmar que el proxy conserva Origin. Verificar las tres cuentas en navegadores separados y contrastar la solicitud, su historial y sus alertas con Oracle. Un HTTP 200 de la portada por sí solo no acredita la integración.
 
 ## Pruebas locales
 
