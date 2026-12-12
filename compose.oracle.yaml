@@ -1,0 +1,48 @@
+name: mesapyme-integrado
+x-db: &db
+  ORACLE_URL: ${ORACLE_URL:?Falta la URL JDBC}
+  INTERNAL_KEY: ${INTERNAL_KEY:?Falta clave interna}
+  JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Doracle.net.tns_admin=/wallet
+x-java: &java
+  restart: unless-stopped
+  volumes:
+    - ./wallet:/wallet:ro
+services:
+  configuracion:
+    <<: *java
+    build: ../mesapyme-ms-configuracion
+    environment:
+      <<: *db
+      DB_PASSWORD: ${CFG_PASSWORD:?Falta MP_CFG}
+  seguimiento:
+    <<: *java
+    build: ../mesapyme-ms-seguimiento
+    environment:
+      <<: *db
+      DB_PASSWORD: ${SEG_PASSWORD:?Falta MP_SEG}
+  solicitudes:
+    <<: *java
+    build: ../mesapyme-ms-solicitudes
+    environment:
+      <<: *db
+      DB_PASSWORD: ${SOL_PASSWORD:?Falta MP_SOL}
+      CFG_URL: http://configuracion:8081
+      SEG_URL: http://seguimiento:8083
+  web:
+    build:
+      context: ../mesapyme-web
+      args:
+        NEXT_PUBLIC_MESA_MODE: oracle
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:8090:80
+    environment:
+      CFG_URL: http://configuracion:8081
+      SOL_URL: http://solicitudes:8082
+      SEG_URL: http://seguimiento:8083
+      INTERNAL_KEY: ${INTERNAL_KEY:?Falta clave interna}
+      SESSION_KEY: ${SESSION_KEY:?Falta clave de sesión}
+      APP_URL: ${APP_URL:?Falta origen HTTPS}
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:?Falta tenant}
+      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:?Falta cliente}
+      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:?Falta secreto}
